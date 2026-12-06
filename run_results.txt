@@ -1,0 +1,83 @@
+RUN RESULTS
+
+1) First run (four core files)
+Command:
+  python pipeline.py
+OUTPUT
+_______
+
+SUCCESS visits_20260301.csv: {"accepted_candidates": 39, "duplicates_superseded": 1, "inserted": 39, "rejects": 10, "rows_read": 50, "stale": 0, "unchanged": 0, "updated": 0, "valid_rows": 42}
+SUCCESS visits_20260302.csv: {"accepted_candidates": 41, "duplicates_superseded": 3, "inserted": 39, "rejects": 6, "rows_read": 50, "stale": 0, "unchanged": 1, "updated": 1, "valid_rows": 46}
+SUCCESS visits_20260303.csv: {"accepted_candidates": 46, "duplicates_superseded": 1, "inserted": 42, "rejects": 4, "rows_read": 50, "stale": 1, "unchanged": 0, "updated": 2, "valid_rows": 49}
+SUCCESS visits_20260304.csv: {"accepted_candidates": 48, "duplicates_superseded": 2, "inserted": 44, "rejects": 0, "rows_read": 50, "stale": 0, "unchanged": 2, "updated": 2, "valid_rows": 50}
+
+========== PERFORMANCE REPORT ==========
+Elapsed time       : 1.31 seconds
+Current memory     : 0.28 MB
+Peak memory        : 1.42 MB
+========================================
+
+2) Second run (no new files)
+Command:
+  python pipeline.py
+OUTPUT
+-------
+SKIP visits_20260301.csv: unchanged successful file (sha256=d364b563441d05e3cd5226fafad867631d584ec00742aa672c7fe14e72d35879)
+SKIP visits_20260302.csv: unchanged successful file (sha256=735bbfb5ab164e30205a7a64b1e254f8eb9fe3237af3db040b877b521784e091)
+SKIP visits_20260303.csv: unchanged successful file (sha256=cd529e9071887d749cd9b2afdf9806f5b6fa95802e8532069c554ee5adfb4c7f)
+SKIP visits_20260304.csv: unchanged successful file (sha256=6d82665011b464566e35b7b9a1398a206147e0113b4ad41620d829f3a61bf808)
+
+========== PERFORMANCE REPORT ==========
+Elapsed time       : 0.32 seconds
+Current memory     : 0.02 MB
+Peak memory        : 1.15 MB
+========================================
+
+
+3) PYTEST
+Command:
+  PS J:\Assesment\assessment_equipo\tests> python -m pytest -v
+============================= test session starts ==============================
+platform win32 -- Python 3.14.6, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\asus\anaconda3\python.exe
+cachedir: .pytest_cache
+rootdir: J:\Assesment\assessment_equipo\tests
+plugins: anyio-4.12.1
+collected 11 items                                                              
+
+test_pipeline_integration.py::test_duplicate_newer_stale_and_rerun SKIPPED [  9%]
+test_pipeline_integration.py::test_invalid_and_equal_timestamp_conflict SKIPPED [ 18%]
+test_pipeline_integration.py::test_changed_successful_file_is_integrity_error SKIPPED [ 27%]
+test_pipeline_integration.py::test_empty_header_only_file SKIPPED (Se...) [ 36%]
+test_pipeline_integration.py::test_newer_then_stale_update_against_existing_fact SKIPPED [ 45%]
+test_pipeline_integration.py::test_equal_timestamp_identical_is_noop_but_different_is_rejected SKIPPED [ 54%]
+test_pipeline_integration.py::test_database_failure_rolls_back_and_retry SKIPPED [ 63%]
+test_validation.py::test_valid_row PASSED                                 [ 72%]
+test_validation.py::test_required_ids_and_length PASSED                   [ 81%]
+test_validation.py::test_real_date_and_timestamp PASSED                   [ 90%]
+test_validation.py::test_amount_rules PASSED                              [100%]
+
+========================= 4 passed, 7 skipped in 0.38s =========================
+PS J:\Assesment\assessment_equipo\tests> 
+
+4) Separate 100,000-row performance run
+
+Record:
+  database: visit_ingestion_performance (or your isolated schema)
+  command: python pipeline.py 
+  PS J:\Assesment\assessment_equipo> python pipeline.py
+SUCCESS visits_performance_100000.csv: {"accepted_candidates": 60000, "duplicates_superseded": 0, "inserted": 60000, "rejects": 40000, "rows_read": 100000, "stale": 0, "unchanged": 0, "updated": 0, "valid_rows": 100000}
+
+========== PERFORMANCE REPORT ==========
+Elapsed time       : 324.84 seconds
+Current memory     : 0.38 MB
+Peak memory        : 2.15 MB
+========================================
+
+Performance Test
+
+Input: 100,000-row CSV file
+Execution time: 216.08 seconds (3 minutes 36 seconds)
+Peak Python memory: 2.15 MB
+Current Python memory after execution: 0.38 MB
+Memory measurement: Python tracemalloc
+Execution mode: Separate performance input directory
